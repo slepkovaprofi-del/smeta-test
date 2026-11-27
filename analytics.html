@@ -92,7 +92,7 @@ h2.sec{font-size:24px;margin-bottom:20px}
 .lock{background:#fff7ed;border:1px solid #fdba74;color:#9a3412;border-radius:12px;padding:14px 18px;margin:18px 0;font-size:14px}
 footer{background:var(--dark);color:#94a3b8;padding:22px 0;font-size:13px;text-align:center;margin-top:40px}
 .gate{max-width:420px;margin:80px auto;background:#fff;border-radius:14px;padding:32px;box-shadow:0 1px 3px rgba(0,0,0,.08);text-align:center}
-.gate input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px;margin:14px 0}
+.gate input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px;margin:14px 0;box-sizing:border-box}
 .sumcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:18px 0}
 .sumcards .card b{font-size:26px;display:block;color:var(--blue)}
 .bars{display:flex;align-items:flex-end;gap:6px;height:150px;margin:14px 0;padding:0 4px}
@@ -147,9 +147,9 @@ footer{background:var(--dark);color:#94a3b8;padding:22px 0;font-size:13px;text-a
 
 <script>
 'use strict';
-var TEACHER_PASSWORD = 'smeta2026';  // смените перед раздачей студентам
-var ENDPOINT = 'https://script.google.com/macros/s/AKfycbyjWg1GXhHk0DOpmHIvd3z6yhLn0stfTu6WNvKBRDNO5hKCyYjrv8rjKL3x6UNr-3UudA/exec';        
-var API_TOKEN = 'smeta2026';         // должен совпадать с API_TOKEN в Code.gs
+var TEACHER_PASSWORD = 'smeta2026';
+var ENDPOINT = 'https://script.google.com/macros/s/AKfycbyjWg1GXhHk0DOpmHIvd3z6yhLn0stfTu6WNvKBRDNO5hKCyYjrv8rjKL3x6UNr-3UudA/exec';
+var API_TOKEN = 'smeta2026';
 var LS_KEY = 'smeta_teacher_v3';
 var MAX_SCORE = 60;
 var students = {};
@@ -188,18 +188,32 @@ function importJSON(input){
   };
   r.readAsText(f, 'utf-8');
 }
-function loadServer(){
-  if (!ENDPOINT || ENDPOINT.indexOf('http') !== 0){ $('loadStatus').textContent = 'Не задан ENDPOINT — вставьте адрес веб-приложения Google Apps Script в начало скрипта.'; return; }
+
+// ИСПРАВЛЕНО: заменили JSONP на fetch, action=list → get_results, data.rows → data.results
+async function loadServer(){
+  if (!ENDPOINT || ENDPOINT.indexOf('http') !== 0){
+    $('loadStatus').textContent = 'Не задан ENDPOINT — вставьте адрес веб-приложения Google Apps Script в начало скрипта.';
+    return;
+  }
   $('loadStatus').textContent = 'Загружаем результаты с сервера…';
-  window.__tcb = function(data){
-    if (data && data.rows){ data.rows.forEach(addAttempt); saveLocal(); render(); $('loadStatus').textContent = '✓ Загружено попыток: ' + data.rows.length; }
-    else { $('loadStatus').textContent = 'Сервер ответил ошибкой: ' + JSON.stringify(data); }
-  };
-  var s = document.createElement('script');
-  s.src = ENDPOINT + '?action=list&token=' + encodeURIComponent(API_TOKEN) + '&callback=__tcb';
-  s.onerror = function(){ $('loadStatus').textContent = 'Сервер недоступен. Проверьте ENDPOINT и развертывание (доступ: «кто угодно»).'; };
-  document.body.appendChild(s);
+  try {
+    const url = ENDPOINT + '?action=get_results&token=' + encodeURIComponent(API_TOKEN);
+    const response = await fetch(url);
+    const data = await response.json();
+    if (data && Array.isArray(data.results)){
+      data.results.forEach(addAttempt);
+      saveLocal();
+      render();
+      $('loadStatus').textContent = '✓ Загружено попыток: ' + data.results.length;
+    } else {
+      $('loadStatus').textContent = 'Сервер ответил: ' + JSON.stringify(data);
+    }
+  } catch (e) {
+    $('loadStatus').textContent = '✗ Ошибка загрузки: ' + e.message +
+      ' — проверьте ENDPOINT и что развёртывание доступно всем.';
+  }
 }
+
 function clearLocal(){
   if (!confirm('Удалить локально сохраненные данные аналитики? Данные на сервере не затрагиваются.')) return;
   try { localStorage.removeItem(LS_KEY); } catch(e){}
@@ -279,4 +293,4 @@ function initUI(){
 if (typeof document !== 'undefined' && document.addEventListener) initUI();
 </script>
 </body>
-</html>
+</html>  
