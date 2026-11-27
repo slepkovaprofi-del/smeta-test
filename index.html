@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тест: Разработка сметной документации на основе ИМ</title>
+<style>
+:root{--blue:#1a56db;--dark:#0f172a;--gray:#64748b;--bg:#f1f5f9;--ok:#16a34a;--bad:#dc2626;--warn:#d97706}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,Arial,sans-serif;background:var(--bg);color:var(--dark);line-height:1.5}
+.container{max-width:1000px;margin:0 auto;padding:0 20px}
+header.top{background:var(--dark);color:#fff;padding:14px 0}
+header.top .container{display:flex;align-items:center;gap:12px}
+.logo{width:38px;height:38px;border-radius:9px;background:linear-gradient(135deg,#1a56db,#7c3aed);display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff}
+header.top b{font-size:17px}
+.hero{background:linear-gradient(135deg,#0f172a,#1e3a8a 60%,#1a56db);color:#fff;padding:56px 0;text-align:center}
+.hero h1{font-size:32px;margin-bottom:12px}
+.hero p{color:#c7d2fe;max-width:640px;margin:0 auto 24px}
+.discipline{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:14px 20px;display:inline-block;max-width:720px;font-size:15px}
+.btn{display:inline-block;border:0;cursor:pointer;font-size:16px;font-weight:600;border-radius:10px;padding:12px 28px;text-decoration:none;transition:.15s}
+.btn-primary{background:var(--blue);color:#fff}
+.btn-primary:hover{background:#1348b0}
+.btn-outline{background:#fff;border:1px solid #cbd5e1;color:var(--dark)}
+.btn-danger{background:var(--bad);color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+section.block{padding:44px 0}
+h2.sec{font-size:24px;margin-bottom:20px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{background:#fff;border-radius:14px;padding:22px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.card .ic{font-size:26px;margin-bottom:8px}
+.card h3{font-size:16px;margin-bottom:6px}
+.card p{color:var(--gray);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin-top:28px}
+.stat{background:rgba(255,255,255,.1);border-radius:12px;padding:16px;text-align:center}
+.stat b{font-size:26px;display:block}
+.stat span{font-size:13px;color:#c7d2fe}
+.rules{background:#fff;border-radius:14px;padding:26px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.rules li{margin:10px 0 10px 20px}
+.regform{margin-top:22px;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:13px;font-weight:600}
+.field input{padding:11px 14px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px;min-width:240px}
+.err{color:var(--bad);font-size:13px;width:100%}
+.testbar{position:sticky;top:0;background:#fff;border-bottom:1px solid #e2e8f0;z-index:5;padding:10px 0}
+.testbar .container{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.timer{font-variant-numeric:tabular-nums;font-weight:700;font-size:18px;padding:6px 14px;border-radius:8px;background:#eef2ff;color:var(--blue)}
+.timer.warn{background:#fef3c7;color:var(--warn)}
+.timer.crit{background:#fee2e2;color:var(--bad);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.35}}
+.pbar{flex:1;min-width:140px;height:10px;background:#e2e8f0;border-radius:6px;overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--blue);width:0;transition:.3s}
+.navdots{display:flex;flex-wrap:wrap;gap:5px}
+.dot{width:30px;height:30px;border-radius:7px;border:1px solid #cbd5e1;background:#fff;font-size:11px;cursor:pointer;color:var(--gray)}
+.dot.done{background:#dbeafe;border-color:#93c5fd;color:var(--blue)}
+.dot.cur{outline:2px solid var(--blue);font-weight:700}
+.qcard{background:#fff;border-radius:14px;padding:26px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin:20px 0}
+.qtype{font-size:12px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--blue);margin-bottom:6px}
+.qcard h3{font-size:18px;margin-bottom:16px}
+.opt{display:block;border:1.5px solid #e2e8f0;border-radius:10px;padding:12px 16px;margin:9px 0;cursor:pointer;transition:.12s}
+.opt:hover{border-color:#93c5fd;background:#f8fafc}
+.opt.sel{border-color:var(--blue);background:#eff6ff}
+.opt .ltr{font-weight:700;color:var(--blue);margin-right:8px}
+.seqdone{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{background:#eff6ff;border:1px solid #93c5fd;color:var(--blue);border-radius:8px;padding:5px 10px;font-size:13px;cursor:pointer}
+.seqopts .opt{display:flex;gap:10px;align-items:flex-start}
+.matchrow{display:grid;grid-template-columns:1fr 220px;gap:10px;align-items:center;margin:9px 0}
+.matchrow select{padding:9px;border:1.5px solid #e2e8f0;border-radius:9px;font-size:14px;background:#fff}
+.matchrow .lft b{color:var(--blue);margin-right:6px}
+.trow{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.result-hero{border-radius:14px;padding:34px;text-align:center;color:#fff}
+.result-hero.pass{background:linear-gradient(135deg,#15803d,#16a34a)}
+.result-hero.fail{background:linear-gradient(135deg,#b91c1c,#ef4444)}
+.result-hero .big{font-size:38px;font-weight:800;letter-spacing:1px}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin:22px 0}
+.rcard{background:#fff;border-radius:12px;padding:18px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.rcard b{font-size:24px;display:block}
+.rcard span{color:var(--gray);font-size:13px}
+.secrow{margin:12px 0}
+.secrow .lbl{display:flex;justify-content:space-between;font-size:14px;margin-bottom:5px}
+.sbar{height:12px;background:#e2e8f0;border-radius:6px;overflow:hidden}
+.sbar i{display:block;height:100%;border-radius:6px}
+.hist{margin-top:8px}
+.hist table,.ttable{width:100%;border-collapse:collapse;font-size:14px;background:#fff}
+.hist th,.hist td,.ttable th,.ttable td{border:1px solid #e2e8f0;padding:8px 10px;text-align:left}
+.hist th,.ttable th{background:#f1f5f9;font-size:13px}
+.tag{display:inline-block;padding:2px 10px;border-radius:20px;font-size:12px;font-weight:700}
+.tag.pass{background:#dcfce7;color:var(--ok)}
+.tag.fail{background:#fee2e2;color:var(--bad)}
+.badge{display:inline-block;background:#eef2ff;color:var(--blue);border-radius:8px;padding:2px 9px;font-size:12px;font-weight:700;margin:2px}
+.note{font-size:13px;color:var(--gray);margin-top:10px}
+.bigwrap{background:#fff;border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:26px;margin:20px 0}
+.lock{background:#fff7ed;border:1px solid #fdba74;color:#9a3412;border-radius:12px;padding:14px 18px;margin:18px 0;font-size:14px}
+footer{background:var(--dark);color:#94a3b8;padding:22px 0;font-size:13px;text-align:center;margin-top:40px}
+.gate{max-width:420px;margin:80px auto;background:#fff;border-radius:14px;padding:32px;box-shadow:0 1px 3px rgba(0,0,0,.08);text-align:center}
+.gate input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px;margin:14px 0}
+.sumcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:18px 0}
+.sumcards .card b{font-size:26px;display:block;color:var(--blue)}
+.bars{display:flex;align-items:flex-end;gap:6px;height:150px;margin:14px 0;padding:0 4px}
+.bars .bar{flex:1;background:linear-gradient(180deg,#3b82f6,#1a56db);border-radius:5px 5px 0 0;position:relative;min-height:2px}
+.bars .bar span{position:absolute;bottom:-22px;left:0;right:0;text-align:center;font-size:11px;color:var(--gray)}
+.bars-wrap{padding-bottom:26px}
+.detrow{background:#f8fafc;border-radius:8px;padding:10px 14px;margin:8px 0;font-size:13px}
+.details{display:none}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.sendline{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.okmsg{color:var(--ok);font-size:13px;font-weight:600}
+@media print{.noprint{display:none!important}body{background:#fff}.result-hero,.rcard,.secrow,.hist{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media(max-width:640px){.hero h1{font-size:24px}.matchrow{grid-template-columns:1fr}.field input{min-width:0;width:100%}}
+</style>
+</head>
+<body>
+<header class="top noprint"><div class="container"><div class="logo">СМ</div><b>Тестирование по дисциплине</b></div></header>
+
+<div id="view-landing">
+  <div class="hero">
+    <div class="container">
+      <div class="discipline">Прохождение тестового задания проводится в рамках <b>зачета</b> по дисциплине «Разработка сметной документации на основе информационной модели»</div>
+      <h1 style="margin-top:22px">Итоговый тест: 60 вопросов</h1>
+      <p>Проверьте знания по сметному ценообразованию и информационному моделированию: нормативная база, методы расчета стоимости, экспертиза и работа с ИМ.</p>
+      <div class="stats">
+        <div class="stat"><b>60</b><span>вопросов</span></div>
+        <div class="stat"><b>60 мин</b><span>на прохождение</span></div>
+        <div class="stat"><b>3</b><span>попытки</span></div>
+        <div class="stat"><b>51%</b><span>для зачета</span></div>
+      </div>
+    </div>
+  </div>
+  <section class="block"><div class="container">
+    <h2 class="sec">Как устроен тест</h2>
+    <div class="grid3">
+      <div class="card"><div class="ic">✅</div><h3>Вопросы 1–44</h3><p>Выбор одного правильного ответа из четырех вариантов.</p></div>
+      <div class="card"><div class="ic">🔢</div><h3>Вопросы 45–54</h3><p>Установите правильную последовательность: нажимайте пункты в нужном порядке.</p></div>
+      <div class="card"><div class="ic">🔗</div><h3>Вопросы 55–60</h3><p>Установите соответствие: для каждого элемента выберите подходящее определение.</p></div>
+    </div>
+    <div class="rules" style="margin-top:22px">
+      <h3 style="margin-bottom:10px">Правила прохождения</h3>
+      <ul>
+        <li>На выполнение отводится <b>60 минут</b>. По истечении времени тест завершается автоматически с уже отмеченными ответами.</li>
+        <li>Предоставляется <b>3 попытки</b>. Зачет получает студент, набравший <b>51% и более</b> правильных ответов.</li>
+        <li>Промежуточные ответы <b>не сохраняются</b>: если закрыть страницу до завершения, тест начнется заново (попытка при этом не расходуется).</li>
+        <li>Вернуться к предыдущим вопросам и изменить ответ можно до нажатия «Завершить тест».</li>
+        <li>Правильные ответы между попытками не показываются.</li>
+      </ul>
+      <div class="regform">
+        <div class="field"><label for="fio">ФИО студента</label><input id="fio" placeholder="Иванов Иван Иванович" autocomplete="off"></div>
+        <div class="field"><label for="grp">Номер группы</label><input id="grp" placeholder="например, С-21" autocomplete="off"></div>
+        <button class="btn btn-primary" id="startBtn">Начать тест</button>
+        <div class="err" id="regErr"></div>
+      </div>
+      <div class="note">После завершения результат автоматически отправляется преподавателю. Дополнительно можно выгрузить его в PDF, CSV или JSON.</div>
+    </div>
+    <div class="lock" id="lockBox" style="display:none">
+      Использованы все 3 попытки. Тест заблокирован — доступны просмотр результатов и выгрузка. Для сброса демо-данных откройте страницу с <b>?reset=1</b>.
+    </div>
+    <div style="margin-top:18px" class="noprint" id="histPreview"></div>
+  </div></section>
+</div>
+
+<div id="view-test" style="display:none">
+  <div class="testbar noprint"><div class="container">
+    <div class="timer" id="timer">60:00</div>
+    <div class="pbar"><i id="pfill"></i></div>
+    <span style="font-size:13px;color:var(--gray)" id="answered">Отвечено: 0 из 60</span>
+  </div></div>
+  <div class="container">
+    <div class="navdots noprint" id="dots"></div>
+    <div class="qcard" id="qcard"></div>
+    <div class="trow noprint">
+      <button class="btn btn-outline" id="prevBtn">← Назад</button>
+      <button class="btn btn-outline" id="nextBtn">Вперед →</button>
+      <button class="btn btn-danger" id="finishBtn" style="margin-left:auto">Завершить тест</button>
+    </div>
+  </div>
+</div>
+
+<div id="view-result" style="display:none">
+  <div class="container" style="padding-top:30px">
+    <div class="result-hero" id="rHero">
+      <div style="font-size:14px;opacity:.85" id="rSub"></div>
+      <div class="big" id="rVerdict"></div>
+      <div style="margin-top:6px;font-size:15px" id="rScore"></div>
+    </div>
+    <div class="rgrid" id="rGrid"></div>
+    <div class="bigwrap">
+      <h3 style="margin-bottom:14px">Аналитика по разделам</h3>
+      <div id="rSections"></div>
+      <div class="note">Правильные ответы не показываются — разбор выполняет преподаватель.</div>
+    </div>
+    <div class="bigwrap">
+      <h3 style="margin-bottom:12px">История попыток</h3>
+      <div class="hist"><table id="histTable"><thead><tr><th>№</th><th>Дата</th><th>Баллы</th><th>%</th><th>Время</th><th>Вердикт</th></tr></thead><tbody></tbody></table></div>
+    </div>
+    <div class="bigwrap noprint">
+      <h3 style="margin-bottom:12px">Выгрузка результатов</h3>
+      <div class="toolbar">
+        <button class="btn btn-primary" onclick="exportCSV()">CSV для Excel</button>
+        <button class="btn btn-outline" onclick="exportJSON()">JSON</button>
+        <button class="btn btn-outline" onclick="window.print()">Сохранить в PDF</button>
+      </div>
+      <div class="sendline"><span id="sendStatus" class="note"></span></div>
+      <div class="note" style="margin-top:14px">Преподавательский кабинет с общей аналитикой: <a href="teacher_analytics.html">teacher_analytics.html</a></div>
+    </div>
+    <div class="trow noprint" style="padding-bottom:40px">
+      <button class="btn btn-primary" id="againBtn">Пройти тест снова</button>
+    </div>
+  </div>
+</div>
+
+<footer class="noprint">Зачет по дисциплине «Разработка сметной документации на основе информационной модели» · 60 вопросов · 60 минут · 3 попытки</footer>
+
+<script>
+window.__QDATA__ = [{"t": 0, "s": 0, "q": "Что понимается под информационной моделью (ИМ) объекта капитального строительства?", "opts": ["набор трехмерных визуализаций фасадов здания", "совокупность взаимосвязанных сведений, документов и материалов об объекте капитального строительства, формируемых в электронном виде на этапах инженерных изысканий, проектирования, строительства, эксплуатации и (или) сноса объекта", "база данных сметных нормативов", "комплект электронных чертежей в формате PDF"], "c": 1}, {"t": 0, "s": 0, "q": "Каким документом определены состав разделов проектной документации и требования к содержанию сметной документации?", "opts": ["постановлением Правительства РФ от 16.02.2008 № 87", "постановлением Правительства РФ от 23.09.2016 № 959", "приказом Минстроя России от 04.08.2020 № 421/пр", "СП 333.1325800.2020"], "c": 0}, {"t": 0, "s": 0, "q": "Под каким номером по постановлению № 87 в составе проектной документации разрабатывается раздел «Смета на строительство объектов капитального строительства»?", "opts": ["5", "7", "9", "10"], "c": 2}, {"t": 0, "s": 0, "q": "Какой свод правил устанавливает правила формирования информационной модели объектов на различных стадиях жизненного цикла?", "opts": ["СП 48.13330.2019", "СП 333.1325800.2020", "СП 70.13330.2012", "СП 87.13330.2011"], "c": 1}, {"t": 0, "s": 0, "q": "Уровень проработки элементов информационной модели (LOD) — это:", "opts": ["степень сжатия файла модели", "количество пользователей модели", "минимальный объем геометрической, пространственной, количественной и атрибутивной информации, необходимой для решения задач моделирования на конкретной стадии жизненного цикла", "число слоев чертежа"], "c": 2}, {"t": 0, "s": 0, "q": "Какой уровень проработки элементов (LOD) предусмотрен при подготовке проектной документации с применением ИМ?", "opts": ["LOD 100", "LOD 200", "LOD 300", "LOD 400"], "c": 2}, {"t": 0, "s": 0, "q": "Какой уровень проработки элементов (LOD) соответствует подготовке рабочей документации?", "opts": ["LOD 200", "LOD 300", "LOD 350", "LOD 400"], "c": 3}, {"t": 0, "s": 0, "q": "Для какой стадии жизненного цикла применяется модель с уровнем проработки LOD 500?", "opts": ["обоснование инвестиций", "проектирование", "эксплуатация", "снос"], "c": 2}, {"t": 0, "s": 0, "q": "Электронный документ в составе ИМ объекта капитального строительства, представленный в цифровом объектно-пространственном виде, называется:", "opts": ["цифровая информационная модель (ЦИМ)", "векторная модель", "геоинформационная система", "точечное облако"], "c": 0}, {"t": 0, "s": 0, "q": "На основании какого документа формируется информационная модель объекта?", "opts": ["задания на проектирование, включающего требования к информационной модели", "графика поставки материалов", "календарного плана подрядчика", "соглашения о совместной деятельности"], "c": 0}, {"t": 0, "s": 0, "q": "Что входит в состав сметной документации в соответствии с постановлением № 87?", "opts": ["локальные сметные расчеты (сметы)", "объектные сметные расчеты (сметы)", "сводный сметный расчет, ведомости ресурсов и другие документы", "все перечисленное"], "c": 3}, {"t": 0, "s": 0, "q": "Методика определения сметной стоимости строительства, реконструкции, капитального ремонта, сноса объектов капитального строительства утверждена приказом Минстроя России:", "opts": ["от 04.08.2020 № 421/пр", "от 16.02.2008 № 87", "от 23.09.2016 № 959", "от 05.03.2007 № 145"], "c": 0}, {"t": 0, "s": 0, "q": "Какой раздел Методики № 421/пр устанавливает особенности определения затрат, связанных с формированием и ведением информационной модели при строительстве и реконструкции?", "opts": ["раздел I", "раздел III", "раздел VI", "раздел VIII"], "c": 2}, {"t": 0, "s": 0, "q": "С какого периода предусмотрен переход на ресурсно-индексный метод определения сметной стоимости строительства?", "opts": ["со II квартала 2022 года", "с 2010 года", "с 2025 года", "с 2000 года"], "c": 0}, {"t": 0, "s": 0, "q": "Сметная стоимость, определенная ресурсным и ресурсно-индексным методами, приводится в локальных сметных расчетах:", "opts": ["в базисном уровне цен на 01.01.2000", "в текущем уровне цен", "в ценах 1984 года", "в базисном уровне цен на 01.01.2017"], "c": 1}, {"t": 0, "s": 0, "q": "Ресурсно-индексный метод предполагает:", "opts": ["применение только укрупненных индексов к сметам 2000 года", "использование сметных норм и расценок в базисном уровне цен с одновременным применением сметных цен ресурсов в текущем уровне цен и индексов по группам однородных ресурсов, размещенных в ФГИС ЦС", "определение стоимости по договорным ценам без применения норм", "расчет только по удельным показателям"], "c": 1}, {"t": 0, "s": 0, "q": "Базисно-индексный метод основан на применении:", "opts": ["единичных расценок ФСНБ-2000 (базис 01.01.2000) с приведением к текущему уровню цен индексами", "текущих цен строительных ресурсов из ФГИС ЦС", "укрупненных нормативов цены строительства", "стоимости объектов-аналогов"], "c": 0}, {"t": 0, "s": 0, "q": "Аналоговый метод определения сметной стоимости — это:", "opts": ["расчет по стоимости ранее построенных аналогичных объектов с приведением к текущим условиям", "расчет по сметным нормам и расценкам", "расчет по данным ФГИС ЦС", "расчет по укрупненным нормативам цены строительства"], "c": 0}, {"t": 0, "s": 0, "q": "ФСНБ-2022 — это федеральная сметно-нормативная база в уровне цен по состоянию на:", "opts": ["01.01.2000", "01.01.2020", "01.01.2021", "01.01.2022"], "c": 3}, {"t": 0, "s": 0, "q": "Федеральная государственная информационная система ценообразования в строительстве (ФГИС ЦС) создана в соответствии с:", "opts": ["постановлением Правительства РФ от 23.09.2016 № 959", "приказом Минстроя России от 04.08.2020 № 421/пр", "СП 333.1325800.2020", "постановлением Правительства РФ от 16.02.2008 № 87"], "c": 0}, {"t": 0, "s": 0, "q": "Какая информация размещается в ФГИС ЦС?", "opts": ["сметные цены строительных ресурсов", "индексы изменения сметной стоимости по группам однородных ресурсов", "сведения о сметных нормативах (ФРСН)", "все перечисленное"], "c": 3}, {"t": 0, "s": 0, "q": "При ресурсно-индексном методе в случае отсутствия текущей сметной цены ресурса в ФГИС ЦС его цена в текущем уровне цен рассчитывается:", "opts": ["по договору подряда", "как произведение сметной цены ресурса в базисном уровне цен и индексов к группе аналогичных ресурсов", "по цене любого интернет-магазина", "по экспортным ценам"], "c": 1}, {"t": 0, "s": 0, "q": "Показатели затрат труда рабочих и машинистов в локальных сметах, составленных ресурсным и ресурсно-индексным методами, указываются в:", "opts": ["человеко-днях", "человеко-часах", "сменах", "человеко-годах"], "c": 1}, {"t": 0, "s": 0, "q": "Накладные расходы в сметной документации — это:", "opts": ["затраты на материалы и конструкции", "нормируемые косвенные затраты подрядчика, связанные с организацией, управлением и обслуживанием производства работ", "прибыль подрядчика", "стоимость проектных работ"], "c": 1}, {"t": 0, "s": 0, "q": "Сметная прибыль — это:", "opts": ["рыночная наценка подрядчика произвольного размера", "нормируемая часть сметной стоимости, предназначенная для развития производства и материального стимулирования работников", "затраты на страхование объекта", "сумма налогов в составе сметы"], "c": 1}, {"t": 0, "s": 0, "q": "Аббревиатура ПДОСС расшифровывается как:", "opts": ["проектно-сметная документация объекта строительства и сопутствующих структур", "проверка достоверности определения сметной стоимости", "проектная документация основных строительных сетей", "порядок документального оформления сметной стоимости"], "c": 1}, {"t": 0, "s": 0, "q": "Обязательная проверка достоверности определения сметной стоимости (при финансировании с привлечением бюджетных средств) проводится, если сметная стоимость превышает:", "opts": ["1 млн рублей", "5 млн рублей", "10 млн рублей", "100 млн рублей"], "c": 2}, {"t": 0, "s": 0, "q": "Проверка достоверности определения сметной стоимости проводится в составе:", "opts": ["государственной экспертизы проектной документации", "строительного надзора", "архитектурно-строительного надзора", "авторского надзора"], "c": 0}, {"t": 0, "s": 0, "q": "Документы для проведения государственной экспертизы и проверки сметной стоимости представляются:", "opts": ["на бумажном носителе в двух экземплярах", "в электронной форме (исключение — сведения, составляющие государственную тайну)", "почтовым отправлением", "устно через МФЦ"], "c": 1}, {"t": 0, "s": 0, "q": "Положение об организации и проведении государственной экспертизы проектной документации утверждено:", "opts": ["постановлением Правительства РФ от 05.03.2007 № 145", "постановлением Правительства РФ № 87", "постановлением Правительства РФ № 959", "приказом Минстроя № 421/пр"], "c": 0}, {"t": 0, "s": 0, "q": "При проверке сметной стоимости эксперт устанавливает соответствие расчетов в сметной документации:", "opts": ["только сметным нормативам", "сметным нормативам, единичным расценкам, индексам, физическим объемам работ и решениям, предусмотренным проектной документацией", "только рыночным ценам", "пожеланиям подрядчика"], "c": 1}, {"t": 0, "s": 0, "q": "Для передачи сметных расчетов на государственную экспертизу в машиночитаемом виде (XML АРПС 1.10) используются сметные программы:", "opts": ["Гранд-Смета, Smeta.ru, WinРиК", "Renga", "Revit", "AutoCAD"], "c": 0}, {"t": 0, "s": 0, "q": "Методика № 854/пр (приказ Минстроя России от 24.12.2020) определяет:", "opts": ["стоимость работ по подготовке проектной и рабочей документации, содержащей материалы в форме информационной модели", "сметную стоимость строительно-монтажных работ", "стоимость эксплуатации здания", "порядок проведения государственной экспертизы"], "c": 0}, {"t": 0, "s": 0, "q": "Стоимость проектных работ, содержащих материалы в форме ИМ, определяется на основе:", "opts": ["справочников базовых цен (СБЦ) с применением корректирующих коэффициентов", "ГЭСН", "укрупненных нормативов цены строительства", "конъюнктурного анализа"], "c": 0}, {"t": 0, "s": 0, "q": "Доля стоимости разработки рабочей документации с ИМ (при проектной документации в традиционной текстово-графической форме) по Методике № 854/пр составляет:", "opts": ["20 %", "40 %", "60 %", "80 %"], "c": 2}, {"t": 0, "s": 0, "q": "Дополнительные затраты, связанные с формированием и ведением информационной модели при строительстве, определяются на основании:", "opts": ["технических заключений о необходимой дополнительной численности персонала, о технологической (производственной) комплектации и предложений о необходимой дополнительной информации и документах", "коммерческих предложений подрядчика", "индексов Минэкономразвития России", "смет объектов-аналогов"], "c": 0}, {"t": 0, "s": 0, "q": "Renga — это:", "opts": ["российское программное обеспечение для информационного моделирования зданий", "сметная программа", "геоинформационная система", "программный комплекс электронного документооборота"], "c": 0}, {"t": 0, "s": 0, "q": "Укрупненные нормативы цены строительства (НЦС) применяются для:", "opts": ["определения сметной стоимости на предпроектной стадии, при обосновании инвестиций", "расчета смет ресурсно-индексным методом", "определения стоимости оборудования", "составления локальных смет"], "c": 0}, {"t": 0, "s": 0, "q": "Какое из перечисленных программных средств предназначено прежде всего для расчета сметной стоимости?", "opts": ["Renga", "Revit", "Гранд-Смета", "Tekla Structures"], "c": 2}, {"t": 0, "s": 0, "q": "Ведомости объемов работ для сметной документации на основе ИМ формируются:", "opts": ["вручную по чертежам", "на основе спецификаций и атрибутивных данных ИМ с разукрупнением элементов до измерителей расценок", "по данным предыдущих проектов", "по результатам фотофиксации объекта"], "c": 1}, {"t": 0, "s": 0, "q": "КСИ расшифровывается как:", "opts": ["классификатор строительной информации", "комплект сметных индексов", "коэффициент сезонных изменений", "карточка сметных измерителей"], "c": 0}, {"t": 0, "s": 0, "q": "ОКС в сфере сметного ценообразования — это:", "opts": ["общероссийский классификатор строительных ресурсов", "отраслевой классификатор смет", "основной комплекс сметных норм", "общий классификатор стоимости"], "c": 0}, {"t": 0, "s": 0, "q": "ФСЦЦМ — это:", "opts": ["федеральная сметно-ценовая база текущих цен", "фонд сметных цен и ценовых методик", "федеральная система ценообразования и сметных методов", "форма сводной сметной таблицы цен и материалов"], "c": 0}, {"t": 0, "s": 0, "q": "По результатам проверки достоверности определения сметной стоимости выдается:", "opts": ["акт приемки выполненных работ", "заключение о достоверности определения сметной стоимости", "сертификат соответствия", "разрешение на строительство"], "c": 1}, {"t": 1, "s": 1, "q": "Расположите этапы жизненного цикла объекта капитального строительства в правильной последовательности.", "opts": ["строительство", "формирование задания на проектирование", "эксплуатация", "разработка проектной документации", "снос (ликвидация)"], "c": [1, 3, 0, 2, 4]}, {"t": 1, "s": 1, "q": "Расположите шаги разработки сметы на основе информационной модели в правильной последовательности.", "opts": ["создание информационной модели", "выгрузка спецификаций и объемов из модели", "разукрупнение объемов до измерителей расценок", "подбор сметных норм и расценок", "расчет стоимости и формирование локальной сметы"], "c": [0, 1, 2, 3, 4]}, {"t": 1, "s": 1, "q": "Расположите уровни проработки информационной модели (LOD) по возрастанию детализации.", "opts": ["LOD 200", "LOD 100", "LOD 400", "LOD 300", "LOD 500"], "c": [1, 0, 3, 2, 4]}, {"t": 1, "s": 1, "q": "Расположите сметные документы в порядке их разработки.", "opts": ["ведомость объемов работ", "локальные сметные расчеты", "объектные сметы", "сводный сметный расчет"], "c": [0, 1, 2, 3]}, {"t": 1, "s": 1, "q": "Расположите основные шаги проведения проверки сметной стоимости в порядке следования.", "opts": ["подача заявления и комплекта документов", "регистрация заявки и проверка комплектности", "проведение проверки сметной стоимости", "направление уведомлений о замечаниях", "выдача заключения (после устранения замечаний — повторная проверка)"], "c": [0, 1, 2, 3, 4]}, {"t": 1, "s": 1, "q": "Расположите этапы работы с замечаниями экспертизы в правильной последовательности.", "opts": ["получение уведомления с замечаниями", "анализ замечаний и подготовка ответов", "внесение корректировок в проектную и сметную документацию", "повторное представление документов", "получение положительного заключения"], "c": [0, 1, 2, 3, 4]}, {"t": 1, "s": 1, "q": "Расположите шаги расчета позиции локальной сметы ресурсно-индексным методом в правильной последовательности.", "opts": ["подбор сметной нормы (ГЭСН) по виду работ", "определение объема работ по данным ИМ", "определение потребности в ресурсах по норме", "применение сметных цен из ФГИС ЦС и индексов", "начисление накладных расходов и сметной прибыли"], "c": [0, 1, 2, 3, 4]}, {"t": 1, "s": 1, "q": "Расположите условия применения новых сметных нормативов в правильной последовательности.", "opts": ["утверждение сметных нормативов уполномоченным органом", "включение сведений о нормативах в федеральный реестр сметных нормативов", "введение нормативов в действие", "размещение сметных цен строительных ресурсов в ФГИС ЦС", "применение нормативов при определении сметной стоимости"], "c": [0, 1, 2, 3, 4]}, {"t": 1, "s": 1, "q": "Расположите этапы корректировки сметной документации при изменении проектных решений в правильной последовательности.", "opts": ["внесение изменений в информационную модель", "актуализация спецификаций и объемов работ", "корректировка сметных расчетов", "пересчет итоговых показателей", "повторное согласование (при необходимости — проверка)"], "c": [0, 1, 2, 3, 4]}, {"t": 1, "s": 1, "q": "Расположите шаги определения стоимости работ по подготовке проектной документации с ИМ по Методике № 854/пр в правильной последовательности.", "opts": ["определение цены разработки проектной документации по СБЦ", "выбор долей относительной стоимости разделов, включаемых в ИМ", "применение корректирующего коэффициента в зависимости от вида объекта", "расчет стоимости проектной документации с ИМ"], "c": [0, 1, 2, 3]}, {"t": 2, "s": 2, "q": "Установите соответствие между сокращением и его расшифровкой.", "left": ["ИМ — информационная модель", "ФГИС ЦС", "ГЭСН", "НЦС"], "right": ["государственные элементные сметные нормы", "укрупненные нормативы цены строительства", "совокупность взаимосвязанных сведений, документов и материалов об объекте капитального строительства в электронной форме", "федеральная государственная информационная система ценообразования в строительстве"], "c": [2, 3, 0, 1]}, {"t": 2, "s": 2, "q": "Установите соответствие между документом и его назначением.", "left": ["постановление Правительства РФ от 16.02.2008 № 87", "приказ Минстроя России от 04.08.2020 № 421/пр", "СП 333.1325800.2020", "постановление Правительства РФ от 23.09.2016 № 959"], "right": ["положение о ФГИС ЦС", "состав разделов проектной документации и требования к сметной документации", "правила формирования информационной модели на стадиях жизненного цикла", "методика определения сметной стоимости строительства"], "c": [1, 3, 2, 0]}, {"t": 2, "s": 2, "q": "Установите соответствие между программным средством и его назначением.", "left": ["Renga", "Revit", "Гранд-Смета", "Smeta.ru"], "right": ["сметный комплекс для составления и проверки смет", "российское программное обеспечение для информационного моделирования зданий", "зарубежное BIM-средство проектирования зданий и сооружений", "российский сметный комплекс с поддержкой обмена XML АРПС 1.10"], "c": [1, 2, 3, 0]}, {"t": 2, "s": 2, "q": "Установите соответствие между методом определения сметной стоимости и его характеристикой.", "left": ["ресурсный", "ресурсно-индексный", "базисно-индексный", "аналоговый"], "right": ["определение стоимости по данным о ранее построенных аналогичных объектах", "единичные расценки ФСНБ-2000 с приведением к текущему уровню цен индексами", "расчет по ресурсной потребности в текущих ценах ресурсов", "сметные нормы в базисном уровне цен со сметными ценами ресурсов из ФГИС ЦС и индексами"], "c": [2, 3, 1, 0]}, {"t": 2, "s": 2, "q": "Установите соответствие между уровнем проработки модели и стадией жизненного цикла.", "left": ["LOD 100", "LOD 200", "LOD 300", "LOD 500"], "right": ["эксплуатация объекта", "эскизный проект", "концепция, стадия обоснования инвестиций", "проектная документация"], "c": [2, 1, 3, 0]}, {"t": 2, "s": 2, "q": "Установите соответствие между термином и его определением.", "left": ["ПДОСС", "КСИ", "ФСЦЦМ", "ФСНБ-2022"], "right": ["федеральная сметно-нормативная база в уровне цен на 01.01.2022", "федеральная сметно-ценовая база текущих цен", "проверка достоверности определения сметной стоимости", "классификатор строительной информации"], "c": [2, 3, 1, 0]}];
+</script>
+<script>
+'use strict';
+var QUESTIONS = window.__QDATA__;
+var TEST_TIME = 60*60, MAX_ATTEMPTS = 3, PASS_PCT = 51, MAX_SCORE = QUESTIONS.length;
+var SEC_NAMES = ['Выбор одного ответа','Последовательность','Соответствие'];
+var ENDPOINT = 'https://script.google.com/macros/s/AKfycbyjWg1GXhHk0DOpmHIvd3z6yhLn0stfTu6WNvKBRDNO5hKCyYjrv8rjKL3x6UNr-3UudA/exec';   
+var API_TOKEN = 'smeta2026'; 
+var LS_KEY = 'smeta_results_v3';
+var letters = ['а','б','в','г','д'];
+
+var attempts = [];
+try { attempts = JSON.parse(localStorage.getItem(LS_KEY) || '[]'); } catch(e) { attempts = []; }
+var timerId = null, deadline = 0, answers = [], cur = 0;
+
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function $(id){ return document.getElementById(id); }
+function show(v){ ['landing','test','result'].forEach(function(x){ $('view-'+x).style.display = (x===v?'block':'none'); }); window.scrollTo(0,0); }
+function saveAttempts(){ try { localStorage.setItem(LS_KEY, JSON.stringify(attempts)); } catch(e){} }
+function usedAttempts(){ return attempts.length; }
+function blocked(){ return usedAttempts() >= MAX_ATTEMPTS; }
+
+function scoreAttempt(ans){
+  var total = 0, sec = {0:[0,0],1:[0,0],2:[0,0]}, details = [];
+  for (var i=0;i<QUESTIONS.length;i++){
+    var q = QUESTIONS[i], a = ans[i], pts = 0;
+    if (q.t === 0) { if (a === q.c) pts = 1; }
+    else {
+      var L = q.c.length;
+      if (Array.isArray(a)) { var ok = 0; for (var k=0;k<L;k++) { if (a[k] === q.c[k]) ok++; } pts = ok / L; }
+    }
+    total += pts;
+    sec[q.s][0] += pts; sec[q.s][1] += 1;
+    details.push(pts >= 0.999);
+  }
+  var score = Math.round(total*100)/100;
+  var percent = Math.round(score / MAX_SCORE * 1000)/10;
+  var verdict = percent >= PASS_PCT ? 'ЗАЧЕТ' : 'НЕЗАЧЕТ';
+  var sections = [0,1,2].map(function(k){ return {name: SEC_NAMES[k], correct: sec[k][0], total: sec[k][1]}; });
+  return { score: score, percent: percent, verdict: verdict, sections: sections, details: details };
+}
+
+function renderLanding(){
+  $('lockBox').style.display = blocked() ? 'block' : 'none';
+  $('startBtn').disabled = blocked();
+  var hp = $('histPreview');
+  if (attempts.length){
+    var rows = attempts.map(function(a,i){
+      return '<tr><td>'+(i+1)+'</td><td>'+new Date(a.t).toLocaleString('ru-RU')+'</td><td>'+a.score+' / '+MAX_SCORE+'</td><td>'+a.percent+'%</td><td>'+fmtTime(a.timeSpent)+'</td><td><span class="tag '+(a.verdict==='ЗАЧЕТ'?'pass':'fail')+'">'+a.verdict+'</span></td></tr>';
+    }).join('');
+    hp.innerHTML = '<h2 class="sec" style="font-size:18px;margin-bottom:8px">Ваши попытки на этом устройстве</h2><div class="hist"><table><thead><tr><th>№</th><th>Дата</th><th>Баллы</th><th>%</th><th>Время</th><th>Вердикт</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+  } else { hp.innerHTML = ''; }
+}
+function fmtTime(sec){
+  sec = Math.max(0, Math.round(sec||0));
+  var h = Math.floor(sec/3600), m = Math.floor(sec%3600/60), s = sec%60;
+  return (h?h+' ч ':'') + (m<10?'0':'') + m + ':' + (s<10?'0':'') + s;
+}
+function startTest(fio, grp){
+  if (blocked()) return false;
+  answers = new Array(QUESTIONS.length).fill(null);
+  cur = 0; deadline = Date.now() + TEST_TIME*1000;
+  window.__who = { name: fio, group: grp, start: Date.now() };
+  show('test'); renderQ(); startTimer();
+  return true;
+}
+function startTimer(){
+  stopTimer(); renderTimer();
+  timerId = setInterval(function(){
+    var left = Math.round((deadline - Date.now())/1000);
+    if (left <= 0){ stopTimer(); finishTest(true); return; }
+    renderTimer(left);
+  }, 1000);
+}
+function stopTimer(){ if (timerId){ clearInterval(timerId); timerId = null; } }
+function renderTimer(left){
+  if (left === undefined) left = Math.max(0, Math.round((deadline - Date.now())/1000));
+  var m = Math.floor(left/60), s = left%60;
+  var el = $('timer');
+  el.textContent = (m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+  el.className = 'timer' + (left <= 5*60 ? ' crit' : (left <= 15*60 ? ' warn' : ''));
+}
+function isAnswered(i){
+  var a = answers[i];
+  if (a === null || a === undefined) return false;
+  if (QUESTIONS[i].t === 0) return a !== -1;
+  return Array.isArray(a) && a.every(function(x){ return x !== -1 && x !== undefined; });
+}
+function renderDots(){
+  var html = '';
+  for (var i=0;i<QUESTIONS.length;i++){
+    html += '<button class="dot'+(isAnswered(i)?' done':'')+(i===cur?' cur':'')+'" data-i="'+i+'">'+(i+1)+'</button>';
+  }
+  $('dots').innerHTML = html;
+  var n = 0; for (var j=0;j<QUESTIONS.length;j++) if (isAnswered(j)) n++;
+  $('answered').textContent = 'Отвечено: '+n+' из '+QUESTIONS.length;
+  $('pfill').style.width = (n/QUESTIONS.length*100)+'%';
+}
+function renderQ(){
+  var q = QUESTIONS[cur], h = '';
+  h += '<div class="qtype">'+(q.t===0?'Выберите один ответ':(q.t===1?'Установите последовательность':'Установите соответствие'))+'</div>';
+  h += '<h3>Вопрос '+(cur+1)+' из '+QUESTIONS.length+'. '+esc(q.q)+'</h3>';
+  if (q.t === 0){
+    q.opts.forEach(function(o,i){
+      h += '<div class="opt" data-i="'+i+'"><span class="ltr">'+letters[i]+')</span>'+esc(o)+'</div>';
+    });
+  } else if (q.t === 1){
+    var chosen = Array.isArray(answers[cur]) ? answers[cur] : [];
+    h += '<div class="note">Нажимайте пункты в правильном порядке. Порядок: <b id="seqcur">'+(chosen.map(function(x){return letters[x];}).join(' → ')||'—')+'</b></div>';
+    h += '<div class="seqdone" id="seqdone">';
+    chosen.forEach(function(x,k){ h += '<span class="chip" data-k="'+k+'">'+(k+1)+'. '+letters[x]+') '+esc(q.opts[x])+'</span>'; });
+    h += '</div>';
+    q.opts.forEach(function(o,i){
+      if (chosen.indexOf(i) !== -1) return;
+      h += '<div class="opt seqopt" data-i="'+i+'"><span class="ltr">'+letters[i]+')</span>'+esc(o)+'</div>';
+    });
+  } else {
+    q.left.forEach(function(l,i){
+      var sel = (answers[cur] && answers[cur][i] !== undefined) ? answers[cur][i] : -1;
+      h += '<div class="matchrow"><div class="lft"><b>'+(i+1)+') '+esc(l)+'</b></div><select data-l="'+i+'"><option value="-1">— выберите —</option>';
+      q.right.forEach(function(r,j){ h += '<option value="'+j+'"'+(sel===j?' selected':'')+'>'+letters[j]+') '+esc(r)+'</option>'; });
+      h += '</select></div>';
+    });
+  }
+  $('qcard').innerHTML = h;
+  $('prevBtn').disabled = cur === 0;
+  $('nextBtn').disabled = cur === QUESTIONS.length-1;
+  renderDots(); bindQ();
+}
+function bindQ(){
+  var q = QUESTIONS[cur];
+  if (q.t === 0){
+    Array.prototype.forEach.call($('qcard').querySelectorAll('.opt'), function(el){
+      el.addEventListener('click', function(){ answers[cur] = parseInt(el.getAttribute('data-i'),10); renderQ(); });
+    });
+  } else if (q.t === 1){
+    if (!Array.isArray(answers[cur])) answers[cur] = [];
+    Array.prototype.forEach.call($('qcard').querySelectorAll('.seqopt'), function(el){
+      el.addEventListener('click', function(){ answers[cur].push(parseInt(el.getAttribute('data-i'),10)); renderQ(); });
+    });
+    Array.prototype.forEach.call($('qcard').querySelectorAll('.chip'), function(el){
+      el.addEventListener('click', function(){ answers[cur].splice(parseInt(el.getAttribute('data-k'),10),1); renderQ(); });
+    });
+  } else {
+    if (!Array.isArray(answers[cur])) answers[cur] = new Array(q.left.length).fill(-1);
+    Array.prototype.forEach.call($('qcard').querySelectorAll('select'), function(el){
+      el.addEventListener('change', function(){ answers[cur][parseInt(el.getAttribute('data-l'),10)] = parseInt(el.value,10); renderDots(); });
+    });
+  }
+}
+function finishTest(auto){
+  stopTimer();
+  var timeSpent = Math.min(TEST_TIME, Math.round((Date.now() - window.__who.start)/1000));
+  var res = scoreAttempt(answers);
+  var rec = { t: Date.now(), name: window.__who.name, group: window.__who.group,
+    score: res.score, percent: res.percent, verdict: res.verdict, attempt: usedAttempts()+1,
+    timeSpent: timeSpent, auto: !!auto, sections: res.sections };
+  attempts.push(rec); saveAttempts();
+  if (ENDPOINT && ENDPOINT.indexOf('http') === 0){
+    $('sendStatus').textContent = 'Отправляем результат преподавателю…';
+    try {
+      fetch(ENDPOINT, { method:'POST', mode:'no-cors',
+        headers:{'Content-Type':'text/plain;charset=utf-8'},
+        body: JSON.stringify(Object.assign({token: API_TOKEN, details: res.details}, rec)) })
+        .then(function(){ $('sendStatus').textContent = '✓ Результат отправлен преподавателю'; $('sendStatus').className='okmsg'; })
+        .catch(function(){ $('sendStatus').textContent = 'Не удалось отправить на сервер — используйте экспорт JSON и передайте файл преподавателю.'; });
+    } catch(e){ $('sendStatus').textContent = 'Не удалось отправить на сервер — используйте экспорт JSON.'; }
+  }
+  renderResult(rec); show('result');
+}
+function renderResult(rec){
+  var pass = rec.verdict === 'ЗАЧЕТ';
+  $('rHero').className = 'result-hero ' + (pass?'pass':'fail');
+  $('rSub').textContent = window.__who.name + ' · группа ' + window.__who.group + (rec.auto?' · время вышло':'');
+  $('rVerdict').textContent = rec.verdict;
+  $('rScore').textContent = 'Набрано '+rec.score+' из '+MAX_SCORE+' баллов ('+rec.percent+'%), порог зачета — '+PASS_PCT+'%';
+  $('rGrid').innerHTML =
+    '<div class="rcard"><b>'+rec.score+'</b><span>баллов из '+MAX_SCORE+'</span></div>'+
+    '<div class="rcard"><b>'+rec.percent+'%</b><span>правильных ответов</span></div>'+
+    '<div class="rcard"><b>'+rec.attempt+'</b><span>попытка из '+MAX_ATTEMPTS+'</span></div>'+
+    '<div class="rcard"><b>'+fmtTime(rec.timeSpent)+'</b><span>затрачено времени</span></div>';
+  var h = '';
+  rec.sections.forEach(function(s){
+    var p = Math.round(s.correct/s.total*100);
+    var color = p>=66?'var(--ok)':(p>=33?'var(--warn)':'var(--bad)');
+    h += '<div class="secrow"><div class="lbl"><span>'+esc(s.name)+'</span><span>'+Math.round(s.correct*10)/10+' из '+s.total+' ('+p+'%)</span></div><div class="sbar"><i style="width:'+p+'%;background:'+color+'"></i></div></div>';
+  });
+  $('rSections').innerHTML = h;
+  var rows = attempts.map(function(a,i){
+    return '<tr><td>'+(i+1)+'</td><td>'+new Date(a.t).toLocaleString('ru-RU')+'</td><td>'+a.score+' / '+MAX_SCORE+'</td><td>'+a.percent+'%</td><td>'+fmtTime(a.timeSpent)+'</td><td><span class="tag '+(a.verdict==='ЗАЧЕТ'?'pass':'fail')+'">'+a.verdict+'</span></td></tr>';
+  }).join('');
+  $('histTable').querySelector('tbody').innerHTML = rows;
+  $('againBtn').style.display = blocked() ? 'none' : 'inline-block';
+}
+function csvCell(v){ return '"' + String(v==null?'':v).replace(/"/g,'""') + '"'; }
+function download(name, text, mime){
+  var b = new Blob(['\ufeff' + text], {type: mime || 'text/csv;charset=utf-8'});
+  var u = URL.createObjectURL(b), a = document.createElement('a');
+  a.href = u; a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(u); a.remove(); }, 300);
+}
+function exportCSV(){
+  var head = ['ФИО','Группа','Дата','Баллы','Процент','Вердикт','Попытка','Время','Раздел 1','Раздел 2','Раздел 3'];
+  var lines = [head.map(csvCell).join(';')];
+  attempts.forEach(function(a){
+    var r = [a.name, a.group, a.t ? new Date(a.t).toLocaleString('ru-RU') : '', a.score+'/'+MAX_SCORE, a.percent+'%', a.verdict, 'попытка '+a.attempt, fmtTime(a.timeSpent)];
+    (a.sections||[]).forEach(function(s){ r.push(Math.round(s.correct*10)/10+'/'+s.total); });
+    lines.push(r.map(csvCell).join(';'));
+  });
+  download('result_test_smeta.csv', lines.join('\r\n'));
+}
+function exportJSON(){
+  var payload = { test: 'Разработка сметной документации на основе информационной модели', generated: new Date().toISOString(), attempts: attempts };
+  download('result_test_smeta.json', JSON.stringify(payload, null, 2), 'application/json;charset=utf-8');
+}
+
+/* Привязка событий интерфейса (в браузере) */
+function initUI(){
+  $('startBtn').addEventListener('click', function(){
+    var fio = $('fio').value.trim(), grp = $('grp').value.trim();
+    if (fio.length < 3){ $('regErr').textContent = 'Укажите ФИО студента.'; return; }
+    if (!grp){ $('regErr').textContent = 'Укажите номер группы.'; return; }
+    $('regErr').textContent = '';
+    startTest(fio, grp);
+  });
+  if (new URLSearchParams(location.search).get('reset') === '1'){
+    try { localStorage.removeItem(LS_KEY); } catch(e){}
+    attempts = [];
+  }
+  $('prevBtn').addEventListener('click', function(){ if (cur>0){ cur--; renderQ(); } });
+  $('nextBtn').addEventListener('click', function(){ if (cur<QUESTIONS.length-1){ cur++; renderQ(); } });
+  $('dots').addEventListener('click', function(e){
+    var t = e.target;
+    if (t.classList && t.classList.contains('dot')){ cur = parseInt(t.getAttribute('data-i'),10); renderQ(); }
+  });
+  $('finishBtn').addEventListener('click', function(){
+    var n = 0; for (var i=0;i<QUESTIONS.length;i++) if (isAnswered(i)) n++;
+    if (!confirm('Завершить тест? Отвечено вопросов: '+n+' из '+QUESTIONS.length+'. После завершения попытка будет использована.')) return;
+    finishTest(false);
+  });
+  $('againBtn').addEventListener('click', function(){ show('landing'); renderLanding(); });
+  renderLanding();
+}
+if (typeof document !== 'undefined' && document.addEventListener) initUI();
+</script>
+</body>
+</html>

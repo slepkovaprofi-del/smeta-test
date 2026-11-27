@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Аналитика преподавателя — тест по сметной документации</title>
+<style>
+:root{--blue:#1a56db;--dark:#0f172a;--gray:#64748b;--bg:#f1f5f9;--ok:#16a34a;--bad:#dc2626;--warn:#d97706}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,Arial,sans-serif;background:var(--bg);color:var(--dark);line-height:1.5}
+.container{max-width:1000px;margin:0 auto;padding:0 20px}
+header.top{background:var(--dark);color:#fff;padding:14px 0}
+header.top .container{display:flex;align-items:center;gap:12px}
+.logo{width:38px;height:38px;border-radius:9px;background:linear-gradient(135deg,#1a56db,#7c3aed);display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff}
+header.top b{font-size:17px}
+.hero{background:linear-gradient(135deg,#0f172a,#1e3a8a 60%,#1a56db);color:#fff;padding:56px 0;text-align:center}
+.hero h1{font-size:32px;margin-bottom:12px}
+.hero p{color:#c7d2fe;max-width:640px;margin:0 auto 24px}
+.discipline{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:14px 20px;display:inline-block;max-width:720px;font-size:15px}
+.btn{display:inline-block;border:0;cursor:pointer;font-size:16px;font-weight:600;border-radius:10px;padding:12px 28px;text-decoration:none;transition:.15s}
+.btn-primary{background:var(--blue);color:#fff}
+.btn-primary:hover{background:#1348b0}
+.btn-outline{background:#fff;border:1px solid #cbd5e1;color:var(--dark)}
+.btn-danger{background:var(--bad);color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+section.block{padding:44px 0}
+h2.sec{font-size:24px;margin-bottom:20px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{background:#fff;border-radius:14px;padding:22px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.card .ic{font-size:26px;margin-bottom:8px}
+.card h3{font-size:16px;margin-bottom:6px}
+.card p{color:var(--gray);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin-top:28px}
+.stat{background:rgba(255,255,255,.1);border-radius:12px;padding:16px;text-align:center}
+.stat b{font-size:26px;display:block}
+.stat span{font-size:13px;color:#c7d2fe}
+.rules{background:#fff;border-radius:14px;padding:26px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.rules li{margin:10px 0 10px 20px}
+.regform{margin-top:22px;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:13px;font-weight:600}
+.field input{padding:11px 14px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px;min-width:240px}
+.err{color:var(--bad);font-size:13px;width:100%}
+.testbar{position:sticky;top:0;background:#fff;border-bottom:1px solid #e2e8f0;z-index:5;padding:10px 0}
+.testbar .container{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.timer{font-variant-numeric:tabular-nums;font-weight:700;font-size:18px;padding:6px 14px;border-radius:8px;background:#eef2ff;color:var(--blue)}
+.timer.warn{background:#fef3c7;color:var(--warn)}
+.timer.crit{background:#fee2e2;color:var(--bad);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.35}}
+.pbar{flex:1;min-width:140px;height:10px;background:#e2e8f0;border-radius:6px;overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--blue);width:0;transition:.3s}
+.navdots{display:flex;flex-wrap:wrap;gap:5px}
+.dot{width:30px;height:30px;border-radius:7px;border:1px solid #cbd5e1;background:#fff;font-size:11px;cursor:pointer;color:var(--gray)}
+.dot.done{background:#dbeafe;border-color:#93c5fd;color:var(--blue)}
+.dot.cur{outline:2px solid var(--blue);font-weight:700}
+.qcard{background:#fff;border-radius:14px;padding:26px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin:20px 0}
+.qtype{font-size:12px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--blue);margin-bottom:6px}
+.qcard h3{font-size:18px;margin-bottom:16px}
+.opt{display:block;border:1.5px solid #e2e8f0;border-radius:10px;padding:12px 16px;margin:9px 0;cursor:pointer;transition:.12s}
+.opt:hover{border-color:#93c5fd;background:#f8fafc}
+.opt.sel{border-color:var(--blue);background:#eff6ff}
+.opt .ltr{font-weight:700;color:var(--blue);margin-right:8px}
+.seqdone{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{background:#eff6ff;border:1px solid #93c5fd;color:var(--blue);border-radius:8px;padding:5px 10px;font-size:13px;cursor:pointer}
+.seqopts .opt{display:flex;gap:10px;align-items:flex-start}
+.matchrow{display:grid;grid-template-columns:1fr 220px;gap:10px;align-items:center;margin:9px 0}
+.matchrow select{padding:9px;border:1.5px solid #e2e8f0;border-radius:9px;font-size:14px;background:#fff}
+.matchrow .lft b{color:var(--blue);margin-right:6px}
+.trow{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.result-hero{border-radius:14px;padding:34px;text-align:center;color:#fff}
+.result-hero.pass{background:linear-gradient(135deg,#15803d,#16a34a)}
+.result-hero.fail{background:linear-gradient(135deg,#b91c1c,#ef4444)}
+.result-hero .big{font-size:38px;font-weight:800;letter-spacing:1px}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin:22px 0}
+.rcard{background:#fff;border-radius:12px;padding:18px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.rcard b{font-size:24px;display:block}
+.rcard span{color:var(--gray);font-size:13px}
+.secrow{margin:12px 0}
+.secrow .lbl{display:flex;justify-content:space-between;font-size:14px;margin-bottom:5px}
+.sbar{height:12px;background:#e2e8f0;border-radius:6px;overflow:hidden}
+.sbar i{display:block;height:100%;border-radius:6px}
+.hist{margin-top:8px}
+.hist table,.ttable{width:100%;border-collapse:collapse;font-size:14px;background:#fff}
+.hist th,.hist td,.ttable th,.ttable td{border:1px solid #e2e8f0;padding:8px 10px;text-align:left}
+.hist th,.ttable th{background:#f1f5f9;font-size:13px}
+.tag{display:inline-block;padding:2px 10px;border-radius:20px;font-size:12px;font-weight:700}
+.tag.pass{background:#dcfce7;color:var(--ok)}
+.tag.fail{background:#fee2e2;color:var(--bad)}
+.badge{display:inline-block;background:#eef2ff;color:var(--blue);border-radius:8px;padding:2px 9px;font-size:12px;font-weight:700;margin:2px}
+.note{font-size:13px;color:var(--gray);margin-top:10px}
+.bigwrap{background:#fff;border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:26px;margin:20px 0}
+.lock{background:#fff7ed;border:1px solid #fdba74;color:#9a3412;border-radius:12px;padding:14px 18px;margin:18px 0;font-size:14px}
+footer{background:var(--dark);color:#94a3b8;padding:22px 0;font-size:13px;text-align:center;margin-top:40px}
+.gate{max-width:420px;margin:80px auto;background:#fff;border-radius:14px;padding:32px;box-shadow:0 1px 3px rgba(0,0,0,.08);text-align:center}
+.gate input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px;margin:14px 0}
+.sumcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:18px 0}
+.sumcards .card b{font-size:26px;display:block;color:var(--blue)}
+.bars{display:flex;align-items:flex-end;gap:6px;height:150px;margin:14px 0;padding:0 4px}
+.bars .bar{flex:1;background:linear-gradient(180deg,#3b82f6,#1a56db);border-radius:5px 5px 0 0;position:relative;min-height:2px}
+.bars .bar span{position:absolute;bottom:-22px;left:0;right:0;text-align:center;font-size:11px;color:var(--gray)}
+.bars-wrap{padding-bottom:26px}
+.detrow{background:#f8fafc;border-radius:8px;padding:10px 14px;margin:8px 0;font-size:13px}
+.details{display:none}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.sendline{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.okmsg{color:var(--ok);font-size:13px;font-weight:600}
+@media print{.noprint{display:none!important}body{background:#fff}.result-hero,.rcard,.secrow,.hist{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media(max-width:640px){.hero h1{font-size:24px}.matchrow{grid-template-columns:1fr}.field input{min-width:0;width:100%}}
+</style>
+</head>
+<body>
+<div id="gate" class="gate">
+  <h2>Кабинет преподавателя</h2>
+  <p style="color:#64748b;font-size:14px">Аналитика по тесту «Разработка сметной документации на основе информационной модели»</p>
+  <input type="password" id="pw" placeholder="Пароль доступа" onkeydown="if(event.key==='Enter')login()">
+  <button class="btn btn-primary" style="width:100%" onclick="login()">Войти</button>
+  <div class="err" id="gateErr" style="margin-top:10px"></div>
+</div>
+<div id="app" style="display:none">
+  <header class="top"><div class="container"><div class="logo">АК</div><b>Аналитика результатов теста</b><span style="margin-left:auto;font-size:12px;opacity:.7">кабинет преподавателя</span></div></header>
+  <div class="container" style="padding-top:22px">
+    <div class="toolbar">
+      <button class="btn btn-primary" onclick="loadServer()">Обновить с сервера</button>
+      <label class="btn btn-outline" style="cursor:pointer">Импорт JSON<input type="file" id="jsonFile" accept=".json,application/json" style="display:none" onchange="importJSON(this)"></label>
+      <button class="btn btn-outline" onclick="exportCSV()">Выгрузить аналитику в CSV</button>
+      <button class="btn btn-danger" onclick="clearLocal()">Очистить локальные данные</button>
+    </div>
+    <div class="sendline"><span id="loadStatus" class="note"></span></div>
+
+    <div class="sumcards" id="sum"></div>
+
+    <div class="bigwrap bars-wrap">
+      <h3>Распределение лучших результатов</h3>
+      <div class="bars" id="hist"></div>
+    </div>
+
+    <div class="bigwrap">
+      <h3 style="margin-bottom:12px">Студенты: ФИО, группа, попытки, результат</h3>
+      <div class="ttable"><table id="tbl">
+        <thead><tr><th>ФИО студента</th><th>Группа</th><th>Попыток</th><th>Лучший %</th><th>Лучший балл</th><th>Вердикт</th><th>Последняя попытка</th><th>Детали</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table></div>
+      <div class="note">Зачет — от 51%. Вердикт по студенту ставится по лучшей попытке.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+var TEACHER_PASSWORD = 'smeta2026';  // смените перед раздачей студентам
+var ENDPOINT = 'https://script.google.com/macros/s/AKfycbyjWg1GXhHk0DOpmHIvd3z6yhLn0stfTu6WNvKBRDNO5hKCyYjrv8rjKL3x6UNr-3UudA/exec';        
+var API_TOKEN = 'smeta2026';         // должен совпадать с API_TOKEN в Code.gs
+var LS_KEY = 'smeta_teacher_v3';
+var MAX_SCORE = 60;
+var students = {};
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function login(){
+  if ($('pw').value === TEACHER_PASSWORD){ $('gate').style.display='none'; $('app').style.display='block'; loadLocal(); render(); }
+  else { $('gateErr').textContent = 'Неверный пароль.'; }
+}
+function addAttempt(a){
+  if (!a || !a.name) return;
+  a.score = Number(a.score)||0; a.percent = Number(a.percent)||0; a.attempt = Number(a.attempt)||0;
+  var key = (String(a.name).trim().toLowerCase()) + '|' + String(a.group||'').trim().toLowerCase();
+  if (!students[key]) students[key] = { name: String(a.name).trim(), group: String(a.group||''), attempts: [] };
+  var dup = students[key].attempts.some(function(x){ return Math.abs((x.t||0)-(a.t||0))<2000 && Math.abs((x.percent||0)-(a.percent||0))<0.05; });
+  if (!dup) students[key].attempts.push(a);
+}
+function loadLocal(){
+  try { (JSON.parse(localStorage.getItem(LS_KEY)||'[]')).forEach(addAttempt); } catch(e){}
+}
+function saveLocal(){
+  var all = []; Object.keys(students).forEach(function(k){ students[k].attempts.forEach(function(a){ all.push(a); }); });
+  try { localStorage.setItem(LS_KEY, JSON.stringify(all)); } catch(e){}
+}
+function importJSON(input){
+  var f = input.files[0]; if (!f) return;
+  var r = new FileReader();
+  r.onload = function(){
+    try {
+      var d = JSON.parse(r.result);
+      var arr = Array.isArray(d) ? d : (d.attempts || []);
+      arr.forEach(addAttempt); saveLocal(); render();
+      $('loadStatus').textContent = 'Импортировано попыток: ' + arr.length;
+    } catch(e){ $('loadStatus').textContent = 'Не удалось прочитать файл: ' + e.message; }
+  };
+  r.readAsText(f, 'utf-8');
+}
+function loadServer(){
+  if (!ENDPOINT || ENDPOINT.indexOf('http') !== 0){ $('loadStatus').textContent = 'Не задан ENDPOINT — вставьте адрес веб-приложения Google Apps Script в начало скрипта.'; return; }
+  $('loadStatus').textContent = 'Загружаем результаты с сервера…';
+  window.__tcb = function(data){
+    if (data && data.rows){ data.rows.forEach(addAttempt); saveLocal(); render(); $('loadStatus').textContent = '✓ Загружено попыток: ' + data.rows.length; }
+    else { $('loadStatus').textContent = 'Сервер ответил ошибкой: ' + JSON.stringify(data); }
+  };
+  var s = document.createElement('script');
+  s.src = ENDPOINT + '?action=list&token=' + encodeURIComponent(API_TOKEN) + '&callback=__tcb';
+  s.onerror = function(){ $('loadStatus').textContent = 'Сервер недоступен. Проверьте ENDPOINT и развертывание (доступ: «кто угодно»).'; };
+  document.body.appendChild(s);
+}
+function clearLocal(){
+  if (!confirm('Удалить локально сохраненные данные аналитики? Данные на сервере не затрагиваются.')) return;
+  try { localStorage.removeItem(LS_KEY); } catch(e){}
+  students = {}; render(); $('loadStatus').textContent = 'Локальные данные очищены.';
+}
+function render(){
+  var all = [];
+  Object.keys(students).forEach(function(k){ all.push(students[k]); });
+  var totalAttempts = 0, passed = 0, firstTry = 0, sumPct = 0, withData = 0;
+  all.forEach(function(st){
+    totalAttempts += st.attempts.length;
+    var best = st.attempts.reduce(function(m,a){ return Math.max(m, a.percent); }, 0);
+    if (st.attempts.length && best >= 51){ passed++; if (st.attempts.length === 1) firstTry++; }
+    if (st.attempts.length){ sumPct += best; withData++; }
+  });
+  var avg = withData ? Math.round(sumPct/withData*10)/10 : 0;
+  $('sum').innerHTML =
+    '<div class="card"><b>'+all.length+'</b>студентов</div>'+
+    '<div class="card"><b>'+totalAttempts+'</b>всего попыток</div>'+
+    '<div class="card"><b style="color:var(--ok)">'+passed+'</b>получили зачет</div>'+
+    '<div class="card"><b>'+firstTry+'</b>сдали с 1-й попытки</div>'+
+    '<div class="card"><b>'+avg+'%</b>средний лучший результат</div>';
+
+  var bins = [0,0,0,0,0,0];
+  all.forEach(function(st){
+    var best = st.attempts.reduce(function(m,a){ return Math.max(m, a.percent); }, 0);
+    if (st.attempts.length) bins[Math.min(5, Math.floor(best/20))] += 1;
+  });
+  var maxb = Math.max.apply(null, bins.concat([1]));
+  $('hist').innerHTML = bins.map(function(v,i){
+    return '<div class="bar" style="height:'+(v/maxb*100)+'%"><span>'+(i*20)+'–'+((i+1)*20)+'%</span></div>';
+  }).join('');
+
+  all.sort(function(a,b){ return a.group.localeCompare(b.group,'ru') || a.name.localeCompare(b.name,'ru'); });
+  var rows = all.map(function(st, idx){
+    var best = st.attempts.reduce(function(m,a){ return Math.max(m, a.percent); }, 0);
+    var bestRec = st.attempts.reduce(function(m,a){ return (!m || a.percent > m.percent) ? a : m; }, null);
+    var last = st.attempts.reduce(function(m,a){ return Math.max(m, a.t||0); }, 0);
+    var verdict = best >= 51 ? '<span class="tag pass">ЗАЧЕТ</span>' : '<span class="tag fail">НЕЗАЧЕТ</span>';
+    var det = st.attempts.map(function(a,i){
+      var secs = (a.sections||[]).map(function(s){ return '<span class="badge">'+esc(s.name)+': '+Math.round(s.correct*10)/10+'/'+s.total+'</span>'; }).join(' ');
+      return '<div class="detrow">Попытка '+a.attempt+' · '+new Date(a.t).toLocaleString('ru-RU')+' · '+a.score+'/'+MAX_SCORE+' ('+a.percent+'%) · '+fmt(a.timeSpent)+' '+secs+'</div>';
+    }).join('');
+    return '<tr class="student" data-d="det'+idx+'"><td>'+esc(st.name)+'</td><td>'+esc(st.group)+'</td><td>'+st.attempts.length+'</td><td>'+best+'%</td><td>'+(bestRec?bestRec.score:'—')+'</td><td>'+verdict+'</td><td>'+(last?new Date(last).toLocaleString('ru-RU'):'—')+'</td><td>▾</td></tr>'+
+      '<tr style="border:0"><td colspan="8" style="padding:0 10px"><div id="det'+idx+'" class="details">'+det+'</div></td></tr>';
+  }).join('');
+  $('tbody').innerHTML = rows || '<tr><td colspan="8" style="text-align:center;color:#94a3b8">Пока нет данных: нажмите «Обновить с сервера» или импортируйте JSON</td></tr>';
+}
+function fmt(sec){
+  sec = Math.max(0, Math.round(sec||0));
+  var h = Math.floor(sec/3600), m = Math.floor(sec%3600/60), s = sec%60;
+  return (h?h+' ч ':'') + (m<10?'0':'') + m + ':' + (s<10?'0':'') + s;
+}
+function csvCell(v){ return '"' + String(v==null?'':v).replace(/"/g,'""') + '"'; }
+function exportCSV(){
+  var head = ['ФИО','Группа','Попыток','Лучший %','Лучший балл','Вердикт','Последняя попытка'];
+  var lines = [head.map(csvCell).join(';')];
+  Object.keys(students).map(function(k){ return students[k]; }).sort(function(a,b){ return a.group.localeCompare(b.group,'ru'); }).forEach(function(st){
+    var best = st.attempts.reduce(function(m,a){ return Math.max(m, a.percent); }, 0);
+    var bestRec = st.attempts.reduce(function(m,a){ return (!m || a.percent > m.percent) ? a : m; }, null);
+    var last = st.attempts.reduce(function(m,a){ return Math.max(m, a.t||0); }, 0);
+    lines.push([st.name, st.group, st.attempts.length, best+'%', bestRec?bestRec.score:'', best>=51?'ЗАЧЕТ':'НЕЗАЧЕТ', last?new Date(last).toLocaleString('ru-RU'):''].map(csvCell).join(';'));
+  });
+  var b = new Blob(['\ufeff' + lines.join('\r\n')], {type:'text/csv;charset=utf-8'});
+  var u = URL.createObjectURL(b), a = document.createElement('a');
+  a.href = u; a.download = 'analytics_test_smeta.csv'; document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(u); a.remove(); }, 300);
+}
+function initUI(){
+  $('tbl').addEventListener('click', function(e){
+    var tr = e.target.closest('tr.student');
+    if (!tr) return;
+    var d = document.getElementById(tr.getAttribute('data-d'));
+    if (d) d.style.display = d.style.display === 'block' ? 'none' : 'block';
+  });
+}
+if (typeof document !== 'undefined' && document.addEventListener) initUI();
+</script>
+</body>
+</html>
