@@ -198,7 +198,7 @@ footer{background:var(--dark);color:#94a3b8;padding:22px 0;font-size:13px;text-a
         <button class="btn btn-outline" onclick="window.print()">Сохранить в PDF</button>
       </div>
       <div class="sendline"><span id="sendStatus" class="note"></span></div>
-      <div class="note" style="margin-top:14px">Преподавательский кабинет с общей аналитикой: <a href="teacher_analytics.html">teacher_analytics.html</a></div>
+      <div class="note" style="margin-top:14px">Преподавательский кабинет с общей аналитикой: <a href="analytics.html">analytics.html</a></div>
     </div>
     <div class="trow noprint" style="padding-bottom:40px">
       <button class="btn btn-primary" id="againBtn">Пройти тест снова</button>
@@ -216,8 +216,8 @@ window.__QDATA__ = [{"t": 0, "s": 0, "q": "Что понимается под и
 var QUESTIONS = window.__QDATA__;
 var TEST_TIME = 60*60, MAX_ATTEMPTS = 3, PASS_PCT = 51, MAX_SCORE = QUESTIONS.length;
 var SEC_NAMES = ['Выбор одного ответа','Последовательность','Соответствие'];
-var ENDPOINT = 'https://script.google.com/macros/s/AKfycbyjWg1GXhHk0DOpmHIvd3z6yhLn0stfTu6WNvKBRDNO5hKCyYjrv8rjKL3x6UNr-3UudA/exec';   
-var API_TOKEN = 'smeta2026'; 
+var ENDPOINT = 'https://script.google.com/macros/s/AKfycbyjWg1GXhHk0DOpmHIvd3z6yhLn0stfTu6WNvKBRDNO5hKCyYjrv8rjKL3x6UNr-3UudA/exec';
+var API_TOKEN = 'smeta2026';
 var LS_KEY = 'smeta_results_v3';
 var letters = ['а','б','в','г','д'];
 
@@ -370,13 +370,25 @@ function finishTest(auto){
   attempts.push(rec); saveAttempts();
   if (ENDPOINT && ENDPOINT.indexOf('http') === 0){
     $('sendStatus').textContent = 'Отправляем результат преподавателю…';
-    try {
-      fetch(ENDPOINT, { method:'POST', mode:'no-cors',
-        headers:{'Content-Type':'text/plain;charset=utf-8'},
-        body: JSON.stringify(Object.assign({token: API_TOKEN, details: res.details}, rec)) })
-        .then(function(){ $('sendStatus').textContent = '✓ Результат отправлен преподавателю'; $('sendStatus').className='okmsg'; })
-        .catch(function(){ $('sendStatus').textContent = 'Не удалось отправить на сервер — используйте экспорт JSON и передайте файл преподавателю.'; });
-    } catch(e){ $('sendStatus').textContent = 'Не удалось отправить на сервер — используйте экспорт JSON.'; }
+    fetch(ENDPOINT, {
+      method: 'POST',
+      headers: {'Content-Type': 'text/plain;charset=utf-8'},
+      body: JSON.stringify(Object.assign({token: API_TOKEN, details: res.details}, rec))
+    })
+    .then(function(r){ return r.json(); })
+    .then(function(data){
+      if (data && data.ok){
+        $('sendStatus').textContent = '✓ Результат отправлен преподавателю';
+        $('sendStatus').className = 'okmsg';
+      } else {
+        $('sendStatus').textContent = '⚠ Сервер ответил: ' + JSON.stringify(data) + ' — используйте экспорт JSON.';
+        $('sendStatus').className = '';
+      }
+    })
+    .catch(function(err){
+      $('sendStatus').textContent = '✗ Ошибка отправки: ' + err.message + ' — используйте экспорт JSON.';
+      $('sendStatus').className = '';
+    });
   }
   renderResult(rec); show('result');
 }
@@ -426,7 +438,6 @@ function exportJSON(){
   download('result_test_smeta.json', JSON.stringify(payload, null, 2), 'application/json;charset=utf-8');
 }
 
-/* Привязка событий интерфейса (в браузере) */
 function initUI(){
   $('startBtn').addEventListener('click', function(){
     var fio = $('fio').value.trim(), grp = $('grp').value.trim();
